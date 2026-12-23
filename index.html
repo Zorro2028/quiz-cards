@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Quiz cards</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%231f3fbf%27/%3E%3Crect x=%277%27 y=%279%27 width=%2718%27 height=%2714%27 rx=%272%27 fill=%27white%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Gabarito:wght@600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10131f);--ink:light-dark(#141a33,#eef0fa);--soft:light-dark(#555d7a,#aab1cc);--line:light-dark(#d5daea,#323a58);--blue:light-dark(#1f3fbf,#16245f);--link:light-dark(#1f3fbf,#a9b9ff);--card:light-dark(#fff,#1b2138);--rule:light-dark(#e3eafc,#252d49);--ok:#7ee0a1;--mid:#ffd54a;--hard:#ff9db1;--mark:#141a33}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",Verdana,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:Gabarito,"Trebuchet MS",sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+p{margin:0}
+.wrap{max-width:900px;margin:auto;padding:0 18px}
+header{background:var(--blue);color:#fff}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;padding-top:14px;padding-bottom:14px}
+header h1{font-size:24px;margin-right:auto}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);padding:8px 16px}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--mid);outline-offset:2px}
+nav button{background:none;border-color:transparent;color:#fff}
+nav button[aria-current=page]{background:#fff;color:#1f3fbf;font-weight:700}
+.main{background:var(--blue);color:#fff;border-color:var(--blue);font-weight:700}
+.quiet{border-color:transparent;background:none;color:var(--link);padding:8px 10px}
+select,input[type=search]{min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:8px 12px;font-size:16px;max-width:100%}
+#note{background:var(--mid);color:var(--mark);padding:10px 0}
+/* Réviser */
+#study{background:var(--blue);color:#fff;padding:6px 0 48px;min-height:calc(100vh - 74px)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+.bar .count{margin-left:auto;font-variant-numeric:tabular-nums}
+.fiche{background:var(--card) repeating-linear-gradient(transparent 0 31px,var(--rule) 31px 32px);color:var(--ink);border-radius:14px;padding:26px clamp(18px,4vw,40px) 30px;box-shadow:0 10px 0 -4px #0003}
+.fiche h2{font-size:clamp(22px,3.4vw,30px);line-height:1.25;margin:6px 0 20px;overflow-wrap:anywhere}
+.src{color:var(--soft);font-size:15px;overflow-wrap:anywhere}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;text-align:left;align-items:baseline;width:100%;padding:12px 16px;overflow-wrap:anywhere}
+.opt b{flex:none;font-family:Gabarito,sans-serif}
+.opt i{margin-left:auto;font-style:normal;font-weight:700;flex:none}
+button.opt:hover:not(:disabled){border-color:var(--link)}
+.opt:disabled{opacity:.8}
+.opt.good,.opt.good:disabled{background:var(--ok);color:var(--mark);border-color:var(--ok);opacity:1}
+.opt.bad,.opt.bad:disabled{background:var(--hard);color:var(--mark);border-color:var(--hard);opacity:1}
+.why{margin-top:18px;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:8px;overflow-wrap:anywhere}
+.why q{color:var(--soft)}
+.ask{font-family:Gabarito,sans-serif;font-size:20px;margin:22px 0 10px}
+.lvls{display:flex;flex-wrap:wrap;gap:8px}
+.lvl{border:2px solid transparent;color:var(--mark);font-weight:700;flex:1 1 180px}
+.lvl.ok{background:var(--ok)}.lvl.mid{background:var(--mid)}.lvl.hard{background:var(--hard)}
+.end{display:grid;gap:16px;justify-items:start}
+.pic{display:block;margin:0 0 18px;padding:0;border:1.5px solid var(--line);border-radius:10px;background:#fff;overflow:hidden;min-height:0;max-width:100%;cursor:zoom-in}
+.pic img{display:block;max-width:100%;max-height:340px;width:auto;height:auto;margin:auto}
+.pic.big{cursor:zoom-out}.pic.big img{max-height:none;width:100%}
+.pic span{color:#555d7a;padding:12px;display:block}
+.grp{font-size:24px;margin:26px 0 8px}
+.acts input{min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);padding:8px 12px;font-size:16px;width:190px;max-width:100%}
+/* Listes */
+.page{padding:26px 0 60px}
+.page>.wrap>h2{font-size:32px;margin-bottom:16px}
+.tally{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.tally button{text-align:left;padding:12px 14px;border-width:3px;color:var(--mark);line-height:1.2;font-size:15px}
+.tally strong{display:block;font:800 32px/1 Gabarito,sans-serif}
+.tally .none{background:light-dark(#e6eaf6,#c6cde4)}.tally .ok{background:var(--ok)}.tally .mid{background:var(--mid)}.tally .hard{background:var(--hard)}
+.tally button{border-color:transparent}.tally button[aria-pressed=true]{border-color:var(--ink)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.filters input{flex:1 1 220px}
+.row{border-top:1.5px solid var(--line);padding:14px 0;overflow-wrap:anywhere}
+.row summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;list-style:none}
+.row summary::-webkit-details-marker{display:none}
+.row summary span:first-child{flex:1 1 300px;font-weight:700}
+.tag{border-radius:6px;padding:2px 9px;color:var(--mark);font-size:15px}
+.tag.ok{background:var(--ok)}.tag.mid{background:var(--mid)}.tag.hard{background:var(--hard)}.tag.none{background:light-dark(#e6eaf6,#c6cde4)}
+.body{display:grid;gap:12px;margin-top:12px}
+.body .opt{border:1.5px solid var(--line);border-radius:10px}
+.drop{display:grid;gap:8px;justify-items:center;text-align:center;border:3px dashed var(--link);border-radius:14px;padding:34px 18px;cursor:pointer;margin-bottom:16px}
+.drop.over{background:var(--rule)}.drop strong{font:800 22px/1.2 Gabarito,sans-serif}
+.drop:focus-within{outline:3px solid var(--mid)}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+#job{border:1.5px solid var(--link);border-radius:12px;padding:16px;margin-bottom:18px;display:grid;gap:10px}
+.track{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.track div{height:100%;background:var(--ok);transition:width .4s}
+.doc{display:grid;gap:10px;border-top:1.5px solid var(--line);padding:18px 0;overflow-wrap:anywhere}
+.doc h3{font-size:21px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.small{color:var(--soft);font-size:15px}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;max-width:calc(100% - 32px);z-index:5}
+@media(max-width:600px){.tally{grid-template-columns:repeat(2,minmax(0,1fr))}.bar select{flex:1 1 130px}.bar .count{margin:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#note .wrap{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}#note button{border-color:#141a33;background:none;color:inherit;font-weight:700}
+button.drop{width:100%;color:var(--ink);background:none}
+header select{color:var(--ink)}
+#state{margin-bottom:8px}
+#study .bar{padding-top:8px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1 data-t="title"></h1>
+  <nav aria-label="Menu"><button data-tab="study" data-t="study"></button><button data-tab="questions" data-t="questions"></button><button data-tab="library" data-t="library"></button></nav>
+  <select id="lang"><option value="fr">Français</option><option value="en">English</option><option value="it">Italiano</option></select>
+</div></header>
+<div id="note" role="status" hidden><div class="wrap"><span></span> <button data-act="refresh" id="noteBtn" hidden></button></div></div>
+<main>
+<section id="study"><div class="wrap">
+  <div class="bar"><select id="sDoc"></select><select id="sLvl"></select><span class="count" id="count"></span></div>
+  <div id="card" aria-live="polite"></div>
+</div></section>
+<section id="questions" class="page" hidden><div class="wrap">
+  <h2 data-t="questions"></h2>
+  <div class="tally" id="tally"></div>
+  <div class="filters"><input type="search" id="search"><select id="qDoc"></select></div>
+  <p class="small" id="info"></p><div id="list"></div>
+</div></section>
+<section id="library" class="page" hidden><div class="wrap">
+  <h2 data-t="library"></h2>
+  <button class="drop" id="drop" data-act="choose"><strong data-t="dropA"></strong><span data-t="dropB"></span></button>
+  <input type="file" id="dir" webkitdirectory multiple hidden>
+  <div id="state"></div><div id="tree"></div>
+  <h3 class="grp" data-t="levels"></h3><p class="small" data-t="levelsP"></p>
+  <p class="acts" style="margin-top:12px"><button data-act="save" data-t="saveL"></button><button data-act="load" data-t="loadL"></button></p>
+  <input type="file" id="back" accept=".json" hidden>
+</div></section>
+</main>
+<div id="toast" role="alert" hidden></div>
+<script>
+{
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const T = {
+fr: {title: 'Mes fiches QCM', study: 'Réviser', questions: 'Toutes les questions', library: 'Mon dossier', lang: 'Langue',
+  long_ok: 'Oui, je sais', long_mid: 'Non, je sais pas trop', long_hard: "Non, c'est hyper difficile", ok: 'Je sais', mid: 'Je sais pas trop', hard: 'Hyper difficile', none: 'Pas encore notée',
+  allDocs: 'Tous les cours', allLvls: 'Tous les niveaux', allOf: f => `Tout « ${f} »`, noFolder: 'Sans matière', search: 'Chercher un mot',
+  dropA: 'Choisis ton dossier de fiches', dropB: 'Clique ici, ou dépose le dossier « Flashcards »',
+  good: 'Bonne réponse', yours: 'Ta réponse', inCourse: (s, p) => `Dans le cours (${s}, p. ${p})`, knew: 'Tu le savais ?',
+  firstT: 'Choisis ton dossier de fiches', firstP: 'C’est le dossier « Flashcards » que tu as reçu. Les fiches s’ouvrent ici, rien n’est envoyé sur Internet.', choose: 'Choisir le dossier',
+  noneT: 'Aucune question ici', noneP: 'Change le cours ou le niveau au-dessus de la fiche.', endT: 'Série terminée', score: (g, n) => `${g} ${g > 1 ? 'bonnes réponses' : 'bonne réponse'} sur ${n}.`,
+  again: 'Recommencer', weak: n => n > 1 ? `Revoir les ${n} pas encore sues` : 'Revoir celle pas encore sue', seeAll: 'Voir toutes les questions', pos: (i, n) => `Question ${i} sur ${n}`, noRate: 'Continuer sans noter', skip: 'Passer cette question',
+  empty: 'Aucune question pour l’instant. Choisis d’abord ton dossier.', hits: n => `${n} question${n > 1 ? 's' : ''}. Clique sur une question pour voir la réponse.`, more: 'Afficher la suite', yourLvl: 'Ton niveau :', nQ: n => `${n} question${n > 1 ? 's' : ''}`,
+  current: (d, n, t) => `Dossier « ${d} » : ${n} question${n > 1 ? 's' : ''}, lu le ${t}.`, refresh: 'Mettre à jour depuis le dossier', reading: 'Lecture du dossier…', done: n => `${n} question${n > 1 ? 's' : ''} dans ton dossier.`, added: n => `${n} nouvelle${n > 1 ? 's' : ''} question${n > 1 ? 's' : ''}.`,
+  zero: 'Pas de fiches dans ce dossier. Choisis le dossier « Flashcards », ou un dossier de matière.', bad: f => `Fichier illisible : ${f}`, fail: 'Le dossier n’a pas pu être lu. Choisis-le à nouveau.', ask: 'De nouvelles fiches sont peut-être arrivées dans ton dossier.',
+  levels: 'Mes niveaux', levelsP: 'Tes niveaux restent dans ce navigateur, sur ton Mac. Ils ne sont pas dans le dossier partagé. Garde une copie de temps en temps.', saveL: 'Enregistrer une copie', loadL: 'Reprendre une copie', loaded: n => `${n} niveau${n > 1 ? 'x' : ''} repris.`, badCopy: 'Ce fichier n’est pas une copie de niveaux.', noStore: 'Ce navigateur ne garde rien en mémoire (navigation privée ?). Tes niveaux seront perdus à la fermeture.', zoom: 'Agrandir ou réduire l’image', noImg: 'Image introuvable'},
+en: {title: 'My quiz cards', study: 'Study', questions: 'All questions', library: 'My folder', lang: 'Language',
+  long_ok: 'Yes, I know it', long_mid: 'No, not really', long_hard: "No, it's super hard", ok: 'I know it', mid: 'Not really', hard: 'Super hard', none: 'Not rated yet',
+  allDocs: 'All courses', allLvls: 'All levels', allOf: f => `All of “${f}”`, noFolder: 'No subject', search: 'Search for a word',
+  dropA: 'Choose your flashcards folder', dropB: 'Click here, or drop the “Flashcards” folder',
+  good: 'Correct answer', yours: 'Your answer', inCourse: (s, p) => `In the course (${s}, p. ${p})`, knew: 'Did you know it?',
+  firstT: 'Choose your flashcards folder', firstP: 'It’s the “Flashcards” folder you were given. The cards open here; nothing is sent over the internet.', choose: 'Choose the folder',
+  noneT: 'No questions here', noneP: 'Change the course or the level above the card.', endT: 'Round finished', score: (g, n) => `${g} correct out of ${n}.`,
+  again: 'Start again', weak: n => `Review the ${n} not known yet`, seeAll: 'See all questions', pos: (i, n) => `Question ${i} of ${n}`, noRate: 'Continue without rating', skip: 'Skip this question',
+  empty: 'No questions yet. Choose your folder first.', hits: n => `${n} question${n === 1 ? '' : 's'}. Click a question to see the answer.`, more: 'Show more', yourLvl: 'Your level:', nQ: n => `${n} question${n === 1 ? '' : 's'}`,
+  current: (d, n, t) => `Folder “${d}”: ${n} question${n === 1 ? '' : 's'}, read on ${t}.`, refresh: 'Update from the folder', reading: 'Reading the folder…', done: n => `${n} question${n === 1 ? '' : 's'} in your folder.`, added: n => `${n} new question${n === 1 ? '' : 's'}.`,
+  zero: 'No cards in this folder. Choose the “Flashcards” folder, or a subject folder.', bad: f => `File can’t be read: ${f}`, fail: 'The folder couldn’t be read. Choose it again.', ask: 'New cards may have arrived in your folder.',
+  levels: 'My levels', levelsP: 'Your levels stay in this browser, on your Mac. They are not in the shared folder. Keep a copy from time to time.', saveL: 'Save a copy', loadL: 'Load a copy', loaded: n => `${n} level${n === 1 ? '' : 's'} loaded.`, badCopy: 'This file isn’t a copy of levels.', noStore: 'This browser isn’t keeping anything (private browsing?). Your levels will be lost when you close it.', zoom: 'Enlarge or shrink the picture', noImg: 'Picture not found'},
+it: {title: 'Le mie schede quiz', study: 'Ripassa', questions: 'Tutte le domande', library: 'La mia cartella', lang: 'Lingua',
+  long_ok: 'Sì, lo so', long_mid: 'No, non tanto', long_hard: 'No, è difficilissima', ok: 'Lo so', mid: 'Non tanto', hard: 'Difficilissima', none: 'Non ancora valutata',
+  allDocs: 'Tutti i corsi', allLvls: 'Tutti i livelli', allOf: f => `Tutto «${f}»`, noFolder: 'Senza materia', search: 'Cerca una parola',
+  dropA: 'Scegli la tua cartella di schede', dropB: 'Fai clic qui, o trascina la cartella «Flashcards»',
+  good: 'Risposta giusta', yours: 'La tua risposta', inCourse: (s, p) => `Nel corso (${s}, p. ${p})`, knew: 'La sapevi?',
+  firstT: 'Scegli la tua cartella di schede', firstP: 'È la cartella «Flashcards» che hai ricevuto. Le schede si aprono qui, nulla viene inviato su Internet.', choose: 'Scegli la cartella',
+  noneT: 'Nessuna domanda qui', noneP: 'Cambia il corso o il livello sopra la scheda.', endT: 'Serie finita', score: (g, n) => `${g} ${g === 1 ? 'risposta giusta' : 'risposte giuste'} su ${n}.`,
+  again: 'Ricomincia', weak: n => n > 1 ? `Ripassa le ${n} che non sai ancora` : 'Ripassa quella che non sai ancora', seeAll: 'Vedi tutte le domande', pos: (i, n) => `Domanda ${i} di ${n}`, noRate: 'Continua senza valutare', skip: 'Salta questa domanda',
+  empty: 'Ancora nessuna domanda. Scegli prima la cartella.', hits: n => `${n} ${n === 1 ? 'domanda' : 'domande'}. Fai clic su una domanda per vedere la risposta.`, more: 'Mostra altre', yourLvl: 'Il tuo livello:', nQ: n => `${n} ${n === 1 ? 'domanda' : 'domande'}`,
+  current: (d, n, t) => `Cartella «${d}»: ${n} ${n === 1 ? 'domanda' : 'domande'}, letta il ${t}.`, refresh: 'Aggiorna dalla cartella', reading: 'Leggo la cartella…', done: n => `${n} ${n === 1 ? 'domanda' : 'domande'} nella tua cartella.`, added: n => `${n} ${n === 1 ? 'nuova domanda' : 'nuove domande'}.`,
+  zero: 'Nessuna scheda in questa cartella. Scegli la cartella «Flashcards», o quella di una materia.', bad: f => `File illeggibile: ${f}`, fail: 'Non è stato possibile leggere la cartella. Sceglila di nuovo.', ask: 'Forse sono arrivate nuove schede nella tua cartella.',
+  levels: 'I miei livelli', levelsP: 'I tuoi livelli restano in questo browser, sul tuo Mac. Non sono nella cartella condivisa. Conserva una copia ogni tanto.', saveL: 'Salva una copia', loadL: 'Riprendi una copia', loaded: n => `${n} ${n === 1 ? 'livello ripreso' : 'livelli ripresi'}.`, badCopy: 'Questo file non è una copia dei livelli.', noStore: 'Questo browser non conserva nulla (navigazione privata?). I livelli andranno persi alla chiusura.', zoom: 'Ingrandisci o riduci l’immagine', noImg: 'Immagine non trovata'}
+};
+let lang = ['fr', 'en', 'it'].find(l => navigator.language?.startsWith(l)) || 'en';
+const L = (k, ...a) => typeof T[lang][k] === 'function' ? T[lang][k](...a) : T[lang][k];
+const LV = ['ok', 'mid', 'hard'], TABS = ['study', 'questions', 'library'];
+
+/* ---------- Browser storage: cards and pictures are copied here, so the app opens without asking for the folder ---------- */
+let idb = null;
+const mem = new Map();                 // used if the browser refuses to store
+const openDb = () => new Promise(ok => {
+  try {
+    const r = indexedDB.open('quiz-cards', 1);
+    r.onupgradeneeded = () => { r.result.createObjectStore('kv'); r.result.createObjectStore('pics'); };
+    r.onsuccess = () => ok(r.result); r.onerror = r.onblocked = () => ok(null);
+  } catch { ok(null); }
+});
+const get = (store, k) => !idb ? Promise.resolve(mem.get(store + k)) : new Promise((ok, no) => { const r = idb.transaction(store).objectStore(store).get(k); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+const tx = (stores, fn) => new Promise((ok, no) => { const t = idb.transaction(stores, 'readwrite'); fn(t); t.oncomplete = ok; t.onerror = t.onabort = () => no(t.error); });
+const put = (k, v) => idb ? tx('kv', t => t.objectStore('kv').put(v, k)) : (mem.set('kv' + k, v), Promise.resolve());
+
+/* ---------- State ---------- */
+let lib = null, qs = [], levels = {}, handle = null, busy = false;
+let tab = 'study', deck = null, pos = 0, pick = null, good = 0, shown = 100, fLvl = '';
+const sel = {sDoc: '', qDoc: ''}, open = new Set(), urls = new Map();
+const byId = id => qs.find(q => q.id === id), lvl = q => levels[q.id] || 'none';
+let toastT; const toast = t => { $('toast').textContent = t; $('toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(() => $('toast').hidden = true, 7000); };
+const note = (t, btn) => { $('note').querySelector('span').textContent = t || ''; $('note').hidden = !t; $('noteBtn').hidden = !btn; $('noteBtn').textContent = L('refresh'); };
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const plain = s => String(s).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+/* ---------- Reading a folder: every cards.json is a course, the folders above it are its subject ---------- */
+const PIC = {jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp'};
+async function* walk(dir, path = []) {
+  for await (const [name, h] of dir.entries()) {
+    if (name.startsWith('.')) continue;
+    if (h.kind === 'directory') { if (path.length < 8) yield* walk(h, [...path, name]); }
+    else yield {path: [...path, name], file: () => h.getFile()};
+  }
+}
+async function fromHandle(h) { const out = []; for await (const f of walk(h)) out.push(f); return {name: h.name, files: out}; }
+function fromInput(list) {             // Safari and Firefox
+  const all = [...list].map(f => ({path: f.webkitRelativePath.split('/'), file: async () => f}));
+  return {name: all[0]?.path[0] || '', files: all.map(f => ({...f, path: f.path.slice(1)})).filter(f => !f.path.some(p => p.startsWith('.')))};
+}
+async function fromEntry(root) {       // folder dropped on the page
+  const files = [], kids = d => new Promise((ok, no) => { const r = d.createReader(), all = []; const next = () => r.readEntries(e => e.length ? (all.push(...e), next()) : ok(all), no); next(); });
+  const go = async (d, path) => { for (const e of await kids(d)) { if (e.name.startsWith('.')) continue; if (e.isDirectory) { if (path.length < 8) await go(e, [...path, e.name]); } else files.push({path: [...path, e.name], file: () => new Promise((ok, no) => e.file(ok, no))}); } };
+  await go(root, []); return {name: root.name, files};
+}
+const str = v => typeof v === 'string' && v.trim() ? v.trim() : null;
+function readCard(c, course, dir, has) {   // null if the card is damaged
+  const choices = Array.isArray(c?.choices) ? c.choices.map(str) : [];
+  if (!str(c?.id) || !str(c.question) || choices.length < 2 || choices.length > 6 || choices.includes(null) || !Number.isInteger(c.answer) || !(c.answer in choices)) return null;
+  const q = {id: str(c.id), course, question: str(c.question), choices, answer: c.answer, explanation: str(c.explanation) || '', quote: str(c.quote) || '', page: Number(c.page) || 0};
+  if (c.picture && str(c.picture.file)) q.picture = {key: [...dir, ...c.picture.file.split('/')].join('/'), alt: str(c.picture.alt) || '', when: c.picture.when === 'question' ? 'question' : 'reponse'};
+  return q;
+}
+async function take({name, files}) {
+  const map = new Map(files.map(f => [f.path.join('/').normalize('NFC'), f])), courses = [], cards = [], bad = [], ids = new Set();
+  for (const f of files) {
+    if (f.path.at(-1) !== 'cards.json') continue;
+    const dir = f.path.slice(0, -1).map(p => p.normalize('NFC'));
+    try {
+      const j = JSON.parse(await (await f.file()).text()); if (!Array.isArray(j.cards)) throw 0;
+      const id = dir.join('/') || name;
+      courses.push({id, name: str(j.name) || dir.at(-1) || name, folder: dir.slice(0, -1).join(' / '), source: str(j.source) || ''});
+      let broken = 0;
+      for (const c of j.cards) { const q = readCard(c, id, dir); if (q && !ids.has(q.id)) { ids.add(q.id); cards.push(q); } else broken++; }
+      if (broken) bad.push(`${f.path.join('/')} (${broken})`);
+    } catch { bad.push(f.path.join('/')); }
+  }
+  if (!cards.length) { toast(bad.length ? L('bad', bad[0]) : L('zero')); return false; }
+  const pics = new Map();
+  for (const q of cards) {
+    if (!q.picture || pics.has(q.picture.key)) continue;
+    const f = map.get(q.picture.key.normalize('NFC')), type = PIC[q.picture.key.split('.').pop().toLowerCase()];
+    if (!f || !type) { bad.push(q.picture.key); continue; }
+    try { pics.set(q.picture.key, new Blob([await (await f.file()).arrayBuffer()], {type})); } catch { bad.push(q.picture.key); }
+  }
+  const fresh = lib ? cards.filter(c => !byId(c.id)).length : 0;
+  const next = {name, courses, cards, at: Date.now()};
+  if (idb) await tx(['kv', 'pics'], t => { t.objectStore('kv').put(next, 'lib'); const p = t.objectStore('pics'); p.clear(); for (const [k, b] of pics) p.put(b, k); });
+  else { mem.set('kvlib', next); for (const [k, b] of pics) mem.set('pics' + k, b); }
+  urls.forEach(u => URL.revokeObjectURL(u)); urls.clear();
+  const first = !lib; setLib(next);
+  if (bad.length) toast(L('bad', bad.slice(0, 3).join(', '))); else if (first || fresh) toast(first ? L('done', cards.length) : L('added', fresh));
+  return true;
+}
+function setLib(l) {
+  lib = l; qs = l ? l.cards : [];
+  // A round in progress goes on; otherwise a new one includes the new cards
+  if (!deck || (pos === 0 && pick === null)) deck = null; else { const cur = deck[pos]; deck = deck.filter(byId); const at = deck.indexOf(cur); if (at >= 0) pos = at; else { pos = Math.min(pos, deck.length); pick = null; } }
+  selects(); render();
+}
+async function read(source, h) {
+  if (busy) return; busy = true; $('state').textContent = L('reading');
+  try {
+    const ok = await take(await source());
+    if (ok) { handle = h || null; await put('handle', handle).catch(() => {}); note(''); }
+    return ok;
+  } catch (e) { console.error(e); toast(L('fail')); }
+  finally { busy = false; renderLib(); }
+}
+async function choose() {
+  if (!window.showDirectoryPicker) return $('dir').click();
+  let h; try { h = await showDirectoryPicker({id: 'flashcards'}); } catch (e) { if (e.name !== 'AbortError') $('dir').click(); return; }
+  if (await read(() => fromHandle(h), h) && !deck?.length) show('study');
+}
+async function refresh() {
+  if (!handle) return choose();
+  try { if (await handle.requestPermission({mode: 'read'}) !== 'granted') return; } catch { return choose(); }
+  if (await read(() => fromHandle(handle), handle) && $('toast').hidden) toast(L('done', qs.length));
+}
+
+/* ---------- Study ---------- */
+const courseOf = q => lib.courses.find(c => c.id === q.course);
+const inSel = (q, s) => { if (!s) return true; if (s.startsWith('c:')) return q.course === s.slice(2); const f = courseOf(q)?.folder || '', w = s.slice(2); return f === w || f.startsWith(w + ' / '); };
+function groups() {
+  const m = new Map(); for (const c of lib?.courses || []) { if (!m.has(c.folder)) m.set(c.folder, []); m.get(c.folder).push(c); }
+  m.forEach(a => a.sort((a, b) => a.name.localeCompare(b.name)));
+  return [...m].sort((a, b) => !a[0] - !b[0] || a[0].localeCompare(b[0]));
+}
+function selects() {
+  const opt = c => `<option value="c:${esc(c.id)}">${esc(c.name)}</option>`;
+  // Every level of the tree can be chosen, even a folder that only holds folders
+  const g = groups(), all = [...new Set(g.flatMap(([f]) => f ? f.split(' / ').map((_, i, a) => a.slice(0, i + 1).join(' / ')) : []))].sort((a, b) => a.localeCompare(b));
+  const h = `<option value="">${L('allDocs')}</option>` + all.map(f => `<optgroup label="${esc(f)}"><option value="f:${esc(f)}">${esc(L('allOf', f))}</option>${(g.find(x => x[0] === f)?.[1] || []).map(opt).join('')}</optgroup>`).join('') + (g.find(x => !x[0])?.[1] || []).map(opt).join('');
+  for (const k of ['sDoc', 'qDoc']) { $(k).innerHTML = h; $(k).value = sel[k]; if ($(k).value !== sel[k]) $(k).value = sel[k] = ''; }
+}
+function newDeck() { const l = $('sLvl').value; deck = shuffle(qs.filter(q => inSel(q, sel.sDoc) && (!l || lvl(q) === l))).map(q => q.id); pos = 0; pick = null; good = 0; }
+const opts = (q, p, live) => q.choices.map((c, k) => {
+  const end = !live || p !== null, cls = end && k === q.answer ? ' good' : end && k === p ? ' bad' : '', tag = cls === ' good' ? `<i>${L('good')}</i>` : cls ? `<i>${L('yours')}</i>` : '';
+  const inner = `<b>${'ABCDEF'[k]}</b><span>${esc(c)}</span>${tag}`;
+  return live ? `<button class="opt${cls}" data-pick="${k}" ${end ? 'disabled' : ''}>${inner}</button>` : `<div class="opt${cls}">${inner}</div>`;
+}).join('');
+const pic = (q, when) => q.picture?.when === when ? `<button class="pic" data-act="zoom" title="${esc(L('zoom'))}"><img data-pic="${esc(q.picture.key)}" alt="${esc(q.picture.alt)}"></button>` : '';
+const why = q => { const c = courseOf(q); return q.explanation || q.quote ? `<div class="why"><p>${esc(q.explanation)}</p>${q.quote ? `<p class="small">${esc(L('inCourse', c?.source || c?.name, q.page))} : <q>${esc(q.quote)}</q></p>` : ''}</div>` : ''; };
+const rate = q => `<div class="lvls">${LV.map(l => `<button class="lvl ${l}" data-lvl="${l}" data-q="${esc(q.id)}" aria-pressed="${lvl(q) === l}">${lvl(q) === l ? '✓ ' : ''}${L('long_' + l)}</button>`).join('')}</div>`;
+async function pictures(root) {
+  for (const im of root.querySelectorAll('img[data-pic]:not([src])')) {
+    const k = im.dataset.pic; let u = urls.get(k);
+    if (!u) { const b = await get('pics', k).catch(() => null); if (b) { u = URL.createObjectURL(b); urls.set(k, u); } }
+    if (u) im.src = u; else { const s = document.createElement('span'); s.textContent = L('noImg'); im.replaceWith(s); }
+  }
+}
+const box = (t, p, b = '') => `<div class="fiche end"><h2>${t}</h2><p>${p}</p>${b}</div>`;
+function renderCard() {
+  const el = $('card'); $('count').textContent = '';
+  if (!qs.length) { el.innerHTML = box(L('firstT'), L('firstP'), `<button class="main" data-act="choose">${L('choose')}</button>`); return; }
+  if (!deck) newDeck();
+  if (!deck.length) { el.innerHTML = box(L('noneT'), L('noneP')); return; }
+  if (pos >= deck.length) {
+    const weak = deck.filter(id => ['mid', 'hard'].includes(levels[id])).length;
+    el.innerHTML = box(L('endT'), L('score', good, deck.length), `<div class="acts"><button class="main" data-act="again">${L('again')}</button>${weak ? `<button data-act="weak">${L('weak', weak)}</button>` : ''}<button data-tab="questions">${L('seeAll')}</button></div>`); return;
+  }
+  const q = byId(deck[pos]), end = pick !== null, c = courseOf(q);
+  $('count').textContent = L('pos', pos + 1, deck.length);
+  el.innerHTML = `<article class="fiche"><p class="src">${esc([c.folder, c.name].filter(Boolean).join(' / '))}</p><h2>${esc(q.question)}</h2>${pic(q, 'question')}<div class="opts">${opts(q, pick, true)}</div>${end ? `${why(q)}<div style="margin-top:14px">${pic(q, 'reponse')}</div><p class="ask">${L('knew')}</p>${rate(q)}` : ''}<p style="margin-top:12px"><button class="quiet" data-act="skip">${L(end ? 'noRate' : 'skip')}</button></p></article>`;
+  pictures(el);
+}
+function answer(k) { const q = byId(deck?.[pos]); if (!q || pick !== null || !(k in q.choices)) return; pick = k; if (k === q.answer) good++; renderCard(); $('card').querySelector('.lvl')?.focus({preventScroll: true}); }
+function next() { pos++; pick = null; renderCard(); $('card').querySelector('button')?.focus({preventScroll: true}); scrollTo({top: 0}); }
+function setLevel(id, l) { levels[id] = l; put('levels', levels).catch(() => note(L('noStore'))); }
+
+/* ---------- All questions ---------- */
+const body = q => `<div class="body"><div>${pic(q, 'question')}${pic(q, 'reponse')}<div class="opts">${opts(q, null, false)}</div></div>${why(q)}<p>${L('yourLvl')}</p>${rate(q)}</div>`;
+function renderList() {
+  const here = qs.filter(q => inSel(q, sel.qDoc)), w = plain($('search').value).trim();
+  $('tally').innerHTML = [...LV, 'none'].map(l => `<button class="${l}" data-tally="${l}" aria-pressed="${fLvl === l}"><strong>${here.filter(q => lvl(q) === l).length}</strong>${L(l)}</button>`).join('');
+  const hit = here.filter(q => (!fLvl || lvl(q) === fLvl) && (!w || plain([q.question, ...q.choices, q.explanation].join(' ')).includes(w)));
+  $('info').textContent = qs.length ? L('hits', hit.length) : L('empty');
+  $('list').innerHTML = hit.slice(0, shown).map(q => `<details class="row" data-row="${esc(q.id)}" ${open.has(q.id) ? 'open' : ''}><summary><span>${esc(q.question)}</span><span class="tag ${lvl(q)}">${L(lvl(q))}</span></summary>${open.has(q.id) ? body(q) : ''}</details>`).join('') + (hit.length > shown ? `<p><button data-act="more">${L('more')}</button></p>` : '');
+  pictures($('list'));
+}
+
+/* ---------- My folder ---------- */
+function renderLib() {
+  $('state').innerHTML = !lib ? '' : `<p>${esc(L('current', lib.name, qs.length, new Date(lib.at).toLocaleString(lang, {dateStyle: 'medium', timeStyle: 'short'})))}</p><p style="margin-top:10px"><button class="main" data-act="refresh">${L('refresh')}</button></p>`;
+  $('tree').innerHTML = groups().map(([f, cs]) => `<h3 class="grp">${esc(f || L('noFolder'))}</h3>` + cs.map(c => {
+    const mine = qs.filter(q => q.course === c.id), n = l => mine.filter(q => lvl(q) === l).length;
+    return `<div class="doc"><div class="acts"><h3 style="margin-right:auto">${esc(c.name)}</h3><button data-go="c:${esc(c.id)}">${L('study')}</button></div><p class="small">${L('nQ', mine.length)}${[...LV].filter(n).map(l => ` · ${L(l)} : ${n(l)}`).join('')}</p></div>`;
+  }).join('')).join('');
+}
+function render() { ({study: renderCard, questions: renderList, library: renderLib})[tab](); }
+function show(t) {
+  tab = TABS.includes(t) ? t : 'study'; for (const x of TABS) $(x).hidden = x !== tab;
+  document.querySelectorAll('nav button').forEach(b => b.dataset.tab === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); render();
+}
+function applyLang() {
+  document.documentElement.lang = lang; document.title = L('title'); $('lang').value = lang; $('lang').ariaLabel = L('lang');
+  document.querySelectorAll('[data-t]').forEach(e => e.textContent = L(e.dataset.t));
+  $('search').placeholder = $('search').ariaLabel = L('search'); $('sDoc').ariaLabel = $('qDoc').ariaLabel = L('allDocs'); $('sLvl').ariaLabel = L('allLvls');
+  const v = $('sLvl').value; $('sLvl').innerHTML = `<option value="">${L('allLvls')}</option>` + ['none', 'hard', 'mid', 'ok'].map(l => `<option value="${l}">${L(l)}</option>`).join(''); $('sLvl').value = v;
+  if (!$('noteBtn').hidden) note(L('ask'), true);
+  selects(); render();
+}
+
+/* ---------- Clicks, keys, drops ---------- */
+const ACT = {
+  choose, refresh, skip: next, more: () => { shown += 100; renderList(); }, again: () => { newDeck(); renderCard(); }, zoom: b => b.classList.toggle('big'),
+  weak: () => { deck = shuffle(deck.filter(id => ['mid', 'hard'].includes(levels[id]))); pos = 0; pick = null; good = 0; renderCard(); },
+  save: () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({type: 'quiz-cards-levels', levels}, null, 1)], {type: 'application/json'})); a.download = 'quiz-cards-levels.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); },
+  load: () => $('back').click()
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.tab) show(d.tab); else if (d.pick) answer(+d.pick);
+  else if (d.lvl) { setLevel(d.q, d.lvl); tab === 'study' ? next() : renderList(); }
+  else if (d.tally) { fLvl = fLvl === d.tally ? '' : d.tally; shown = 100; renderList(); }
+  else if (d.go) { sel.sDoc = d.go; $('sLvl').value = ''; selects(); newDeck(); show('study'); }
+  else if (d.act) ACT[d.act](b);
+});
+$('list').addEventListener('toggle', e => { const r = e.target.closest('details'); if (!r) return; if (!r.open) return open.delete(r.dataset.row); open.add(r.dataset.row); const q = byId(r.dataset.row); if (q && !r.querySelector('.body')) { r.insertAdjacentHTML('beforeend', body(q)); pictures(r); } }, true);
+document.addEventListener('keydown', e => {
+  if (tab !== 'study' || e.metaKey || e.ctrlKey || e.altKey || e.key.length !== 1 || /INPUT|SELECT/.test(e.target.tagName)) return;
+  const n = '123456'.indexOf(e.key), a = 'abcdef'.indexOf(e.key.toLowerCase());
+  if (pick === null) { if (n >= 0 || a >= 0) answer(n >= 0 ? n : a); } else if (n >= 0 && n < 3) $('card').querySelectorAll('.lvl')[n]?.click();
+});
+$('sDoc').onchange = () => { sel.sDoc = $('sDoc').value; newDeck(); renderCard(); };
+$('sLvl').onchange = () => { newDeck(); renderCard(); };
+$('qDoc').onchange = () => { sel.qDoc = $('qDoc').value; shown = 100; renderList(); };
+$('search').oninput = () => { shown = 100; renderList(); };
+$('lang').onchange = () => { lang = $('lang').value; put('lang', lang).catch(() => {}); applyLang(); };
+$('dir').onchange = async () => { const f = [...$('dir').files]; $('dir').value = ''; if (f.length) await read(async () => fromInput(f)); };
+$('back').onchange = async () => {
+  const f = $('back').files[0]; $('back').value = ''; if (!f) return;
+  try {
+    const j = JSON.parse(await f.text()); if (j.type !== 'quiz-cards-levels') throw 0;
+    const ok = Object.entries(j.levels).filter(([, l]) => LV.includes(l)); levels = {...levels, ...Object.fromEntries(ok)}; await put('levels', levels); toast(L('loaded', ok.length)); render();
+  } catch { toast(L('badCopy')); }
+};
+for (const ev of ['dragover', 'dragleave', 'drop']) document.addEventListener(ev, async e => {
+  e.preventDefault(); $('drop').classList.toggle('over', ev === 'dragover'); if (ev !== 'drop') return;
+  const it = [...e.dataTransfer.items].find(i => i.kind === 'file'); if (!it) return;
+  const entry = it.webkitGetAsEntry?.(), hp = it.getAsFileSystemHandle?.();   // both must be asked for before any await
+  const h = await hp?.catch(() => null);
+  if (h?.kind === 'directory') read(() => fromHandle(h), h); else if (entry?.isDirectory) read(() => fromEntry(entry)); else toast(L('zero'));
+});
+
+/* ---------- Start ---------- */
+(async () => {
+  idb = await openDb();
+  if (!idb) note(L('noStore')); else navigator.storage?.persist?.().catch(() => {});
+  const [l, lv, saved, h] = await Promise.all(['lang', 'levels', 'lib', 'handle'].map(k => get('kv', k).catch(() => null)));
+  if (T[l]) lang = l; levels = lv || {}; handle = h || null; lib = saved || null; qs = lib ? lib.cards : [];
+  applyLang(); show(tab);
+  if (!handle) return;                 // Chrome and Edge remember the folder: look for new cards
+  const p = await handle.queryPermission({mode: 'read'}).catch(() => 'denied');
+  if (p === 'granted') read(() => fromHandle(handle), handle); else if (p === 'prompt') note(L('ask'), true);
+})();
+}
+</script>
+</body>
+</html>
