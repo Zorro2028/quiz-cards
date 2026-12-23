@@ -87,20 +87,29 @@ button.opt:hover:not(:disabled){border-color:var(--link)}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;max-width:calc(100% - 32px);z-index:5}
 @media(max-width:600px){.tally{grid-template-columns:repeat(2,minmax(0,1fr))}.bar select{flex:1 1 130px}.bar .count{margin:0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-#note .wrap{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}#note button{border-color:#141a33;background:none;color:inherit;font-weight:700}
+
 button.drop{width:100%;color:var(--ink);background:none}
 header select{color:var(--ink)}
 #state{margin-bottom:8px}
+#who{background:none;color:#fff;border-color:#ffffff80;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;width:100%}
+.people button{text-align:left;overflow-wrap:anywhere}.people strong,.people span{display:block}.people span{color:var(--soft);font-size:15px}
+#newUser{display:flex;flex-wrap:wrap;gap:8px;align-items:end;width:100%}#newUser label{flex:1 1 220px}
+#newUser input{display:block;width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);padding:8px 12px;margin-top:4px}
+#steps{padding-left:22px;margin:12px 0 18px}#steps li{margin:4px 0}
+#spec{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.55 ui-monospace,Menlo,monospace;border:1.5px solid var(--line);border-radius:10px;padding:18px;margin:16px 0 0;background:var(--card)}
+#problems ul{margin:8px 0 12px;padding-left:22px;overflow-wrap:anywhere}
 #study .bar{padding-top:8px}
 </style>
 </head>
 <body>
 <header><div class="wrap">
   <h1 data-t="title"></h1>
-  <nav aria-label="Menu"><button data-tab="study" data-t="study"></button><button data-tab="questions" data-t="questions"></button><button data-tab="library" data-t="library"></button></nav>
+  <nav aria-label="Menu"><button data-tab="study" data-t="study"></button><button data-tab="questions" data-t="questions"></button><button data-tab="library" data-t="library"></button><button data-tab="create" data-t="create"></button></nav>
+  <button id="who" data-act="who" hidden></button>
   <select id="lang"><option value="fr">Français</option><option value="en">English</option><option value="it">Italiano</option></select>
 </div></header>
-<div id="note" role="status" hidden><div class="wrap"><span></span> <button data-act="refresh" id="noteBtn" hidden></button></div></div>
+<div id="note" role="status" hidden><div class="wrap"><span></span></div></div>
 <main>
 <section id="study"><div class="wrap">
   <div class="bar"><select id="sDoc"></select><select id="sLvl"></select><span class="count" id="count"></span></div>
@@ -117,9 +126,80 @@ header select{color:var(--ink)}
   <button class="drop" id="drop" data-act="choose"><strong data-t="dropA"></strong><span data-t="dropB"></span></button>
   <input type="file" id="dir" webkitdirectory multiple hidden>
   <div id="state"></div><div id="tree"></div>
-  <h3 class="grp" data-t="levels"></h3><p class="small" data-t="levelsP"></p>
-  <p class="acts" style="margin-top:12px"><button data-act="save" data-t="saveL"></button><button data-act="load" data-t="loadL"></button></p>
-  <input type="file" id="back" accept=".json" hidden>
+  <div id="problems"></div><div id="results"></div>
+</div></section>
+<section id="create" class="page" hidden><div class="wrap">
+  <h2 data-t="createT"></h2>
+  <p data-t="createP"></p><ol id="steps"></ol>
+  <p class="acts"><button class="main" data-act="copy" data-t="copy"></button></p>
+  <pre id="spec" tabindex="0" lang="en">You are creating quiz cards (multiple choice flashcards) for the "Quiz cards" web app.
+The app only reads a folder on the user's computer. Follow this format exactly.
+
+FIRST, ASK ME (only what I have not already told you)
+- Which course file or text to use.
+- The language of the cards, and roughly how many. If I don't know: one card per important idea, 10 to 25 per chapter.
+- Where my Flashcards folder is, if you can write files on my computer.
+
+THE FOLDER
+Flashcards/
+  Medicine/                    a subject
+    01 Heart/                  a course or chapter
+      cards.json               its cards
+      pictures/                its pictures (only if needed)
+        valve.png
+    02 Lungs/
+      cards.json
+  _users/                      made by the app: people and their results. NEVER change it.
+
+- Every folder that contains a cards.json is one chapter. The folders above it are its subject; you can nest several levels.
+- Start folder names with 01, 02, 03 to keep chapters in order.
+- The file must be named exactly cards.json: valid JSON, UTF-8, no comments.
+
+EXAMPLE OF cards.json
+{
+  "format": 1,
+  "name": "The heart",
+  "source": "cardiology-lecture-1.pdf",
+  "cards": [
+    {
+      "id": "medicine-heart-001",
+      "question": "Which chamber pumps blood into the aorta?",
+      "choices": ["Right atrium", "Left ventricle", "Left atrium", "Right ventricle"],
+      "answer": 1,
+      "explanation": "The left ventricle sends oxygen-rich blood to the whole body through the aorta.",
+      "quote": "The left ventricle ejects blood into the aorta.",
+      "page": 4,
+      "picture": { "file": "pictures/valve.png", "alt": "Diagram of the heart", "when": "question" }
+    }
+  ]
+}
+
+FIELDS
+- name: chapter title shown in the app. source: name of the course file.
+- id (required): unique in the whole Flashcards folder. Use subject-chapter-number.
+- question (required): text.
+- choices (required): 2 to 6 different texts, normally 4. Only one is right.
+- answer (required): position of the right choice, COUNTING FROM 0. In the example, 1 means "Left ventricle".
+- explanation: one or two sentences on why it is right.
+- quote and page: a short exact sentence from the course that proves the answer, and its page or slide number.
+- picture (optional): a jpg, png, gif or webp file inside this chapter's folder. "when" is "question" (shown with the question) or "answer" (shown only after answering).
+- All texts are plain text: no HTML, no Markdown.
+
+RULES FOR GOOD CARDS
+- Use only what the course says. If something is unclear or missing, tell me instead of inventing.
+- One idea per card. Wrong choices must be believable, of similar length, and clearly wrong according to the course.
+- Put the right answer in a different position from card to card.
+- Never use "all of the above" or "none of the above".
+- Add a picture only when it helps. If it shows the answer, use "when": "answer".
+
+CHANGING CARDS LATER
+- NEVER change the id of an existing card and never reuse a deleted one: everyone's results are attached to it.
+- To add cards, keep the existing ones and continue the numbering.
+
+WHEN YOU FINISH
+- Check that the JSON is valid, ids are unique, every answer number matches the right choice, and every picture file exists.
+- If you can write files, save them in the Flashcards folder. If not, give me each complete cards.json and tell me which folder to put it in.
+- Tell me to click "Update from the folder" in the app.</pre>
 </div></section>
 </main>
 <div id="toast" role="alert" hidden></div>
@@ -134,41 +214,59 @@ fr: {title: 'Mes fiches QCM', study: 'Réviser', questions: 'Toutes les question
   allDocs: 'Tous les cours', allLvls: 'Tous les niveaux', allOf: f => `Tout « ${f} »`, noFolder: 'Sans matière', search: 'Chercher un mot',
   dropA: 'Choisis ton dossier de fiches', dropB: 'Clique ici, ou dépose le dossier « Flashcards »',
   good: 'Bonne réponse', yours: 'Ta réponse', inCourse: (s, p) => `Dans le cours (${s}, p. ${p})`, knew: 'Tu le savais ?',
-  firstT: 'Choisis ton dossier de fiches', firstP: 'C’est le dossier « Flashcards » que tu as reçu. Les fiches s’ouvrent ici, rien n’est envoyé sur Internet.', choose: 'Choisir le dossier',
+  firstT: 'Choisis ton dossier de fiches', choose: 'Choisir le dossier',
   noneT: 'Aucune question ici', noneP: 'Change le cours ou le niveau au-dessus de la fiche.', endT: 'Série terminée', score: (g, n) => `${g} ${g > 1 ? 'bonnes réponses' : 'bonne réponse'} sur ${n}.`,
   again: 'Recommencer', weak: n => n > 1 ? `Revoir les ${n} pas encore sues` : 'Revoir celle pas encore sue', seeAll: 'Voir toutes les questions', pos: (i, n) => `Question ${i} sur ${n}`, noRate: 'Continuer sans noter', skip: 'Passer cette question',
   empty: 'Aucune question pour l’instant. Choisis d’abord ton dossier.', hits: n => `${n} question${n > 1 ? 's' : ''}. Clique sur une question pour voir la réponse.`, more: 'Afficher la suite', yourLvl: 'Ton niveau :', nQ: n => `${n} question${n > 1 ? 's' : ''}`,
   current: (d, n, t) => `Dossier « ${d} » : ${n} question${n > 1 ? 's' : ''}, lu le ${t}.`, refresh: 'Mettre à jour depuis le dossier', reading: 'Lecture du dossier…', done: n => `${n} question${n > 1 ? 's' : ''} dans ton dossier.`, added: n => `${n} nouvelle${n > 1 ? 's' : ''} question${n > 1 ? 's' : ''}.`,
   zero: 'Pas de fiches dans ce dossier. Choisis le dossier « Flashcards », ou un dossier de matière.', bad: f => `Fichier illisible : ${f}`, fail: 'Le dossier n’a pas pu être lu. Choisis-le à nouveau.', ask: 'De nouvelles fiches sont peut-être arrivées dans ton dossier.',
-  levels: 'Mes niveaux', levelsP: 'Tes niveaux restent dans ce navigateur, sur ton Mac. Ils ne sont pas dans le dossier partagé. Garde une copie de temps en temps.', saveL: 'Enregistrer une copie', loadL: 'Reprendre une copie', loaded: n => `${n} niveau${n > 1 ? 'x' : ''} repris.`, badCopy: 'Ce fichier n’est pas une copie de niveaux.', noStore: 'Ce navigateur ne garde rien en mémoire (navigation privée ?). Tes niveaux seront perdus à la fermeture.', zoom: 'Agrandir ou réduire l’image', noImg: 'Image introuvable'},
+  create: 'Créer des fiches', who: 'Changer de personne', firstP: 'Il contient les fiches et les résultats de chacun. Tout reste sur ton ordinateur.', openT: n => `Ouvrir « ${n} »`, openP: 'Ton navigateur demande ton accord pour lire le dossier et y enregistrer tes résultats.', openB: 'Ouvrir le dossier', other: 'Choisir un autre dossier',
+  whoT: 'Qui révise ?', whoP: 'Les résultats sont enregistrés dans le dossier. Les personnes qui y ont accès peuvent voir les noms et les résultats.', newName: 'Nouvelle personne', add: 'Créer', known: (a, n) => `${a} sue${a > 1 ? 's' : ''} sur ${n}`, badName: 'Écris un prénom.', exists: n => `« ${n} » existe déjà. Choisis un autre nom.`,
+  safari: 'Avec ce navigateur, l’app peut lire le dossier mais pas y enregistrer. Pour garder tes résultats dans le dossier, utilise Chrome ou Edge sur ordinateur.', noCardsT: 'Pas encore de fiches', noCardsP: 'Le dossier est prêt. La page « Créer des fiches » explique comment le remplir.',
+  results: 'Mes résultats', resFolder: f => `Enregistrés dans ton dossier : ${f}`, resBrowser: 'Tes résultats sont gardés dans ce navigateur seulement. Pour les mettre dans le dossier, enregistre le fichier puis place-le dans le dossier « _users ».', saveR: 'Enregistrer mes résultats', cantSave: f => `Impossible d’enregistrer dans ${f}. Tes résultats sont gardés dans ce navigateur.`, tried: (s, r) => `${s} réponse${s > 1 ? 's' : ''}, ${r} juste${r > 1 ? 's' : ''}`,
+  problems: n => `${n} problème${n > 1 ? 's' : ''} dans le dossier`, problemsP: 'Copie cette liste et donne-la à l’assistant qui a créé les fiches.', copyP: 'Copier la liste',
+  createT: 'Créer des fiches avec une IA', createP: 'L’app lit un format simple, que n’importe quel assistant (Claude ou un autre) peut écrire.', steps: ['Copie les instructions ci-dessous.', 'Colle-les dans ton assistant et joins ton cours.', 'Range ce qu’il crée dans ton dossier de fiches.', 'Ici, ouvre « Mon dossier », puis « Mettre à jour depuis le dossier ».'], copy: 'Copier les instructions', copied: 'Copié.', noCopy: 'Copie impossible. Sélectionne le texte à la main.',
+  noStore: 'Ce navigateur ne garde rien en mémoire (navigation privée ?). Tes résultats seront perdus à la fermeture.', zoom: 'Agrandir ou réduire l’image', noImg: 'Image introuvable'},
 en: {title: 'My quiz cards', study: 'Study', questions: 'All questions', library: 'My folder', lang: 'Language',
   long_ok: 'Yes, I know it', long_mid: 'No, not really', long_hard: "No, it's super hard", ok: 'I know it', mid: 'Not really', hard: 'Super hard', none: 'Not rated yet',
   allDocs: 'All courses', allLvls: 'All levels', allOf: f => `All of “${f}”`, noFolder: 'No subject', search: 'Search for a word',
   dropA: 'Choose your flashcards folder', dropB: 'Click here, or drop the “Flashcards” folder',
   good: 'Correct answer', yours: 'Your answer', inCourse: (s, p) => `In the course (${s}, p. ${p})`, knew: 'Did you know it?',
-  firstT: 'Choose your flashcards folder', firstP: 'It’s the “Flashcards” folder you were given. The cards open here; nothing is sent over the internet.', choose: 'Choose the folder',
+  firstT: 'Choose your flashcards folder', choose: 'Choose the folder',
   noneT: 'No questions here', noneP: 'Change the course or the level above the card.', endT: 'Round finished', score: (g, n) => `${g} correct out of ${n}.`,
   again: 'Start again', weak: n => `Review the ${n} not known yet`, seeAll: 'See all questions', pos: (i, n) => `Question ${i} of ${n}`, noRate: 'Continue without rating', skip: 'Skip this question',
   empty: 'No questions yet. Choose your folder first.', hits: n => `${n} question${n === 1 ? '' : 's'}. Click a question to see the answer.`, more: 'Show more', yourLvl: 'Your level:', nQ: n => `${n} question${n === 1 ? '' : 's'}`,
   current: (d, n, t) => `Folder “${d}”: ${n} question${n === 1 ? '' : 's'}, read on ${t}.`, refresh: 'Update from the folder', reading: 'Reading the folder…', done: n => `${n} question${n === 1 ? '' : 's'} in your folder.`, added: n => `${n} new question${n === 1 ? '' : 's'}.`,
   zero: 'No cards in this folder. Choose the “Flashcards” folder, or a subject folder.', bad: f => `File can’t be read: ${f}`, fail: 'The folder couldn’t be read. Choose it again.', ask: 'New cards may have arrived in your folder.',
-  levels: 'My levels', levelsP: 'Your levels stay in this browser, on your Mac. They are not in the shared folder. Keep a copy from time to time.', saveL: 'Save a copy', loadL: 'Load a copy', loaded: n => `${n} level${n === 1 ? '' : 's'} loaded.`, badCopy: 'This file isn’t a copy of levels.', noStore: 'This browser isn’t keeping anything (private browsing?). Your levels will be lost when you close it.', zoom: 'Enlarge or shrink the picture', noImg: 'Picture not found'},
+  create: 'Create cards', who: 'Change person', firstP: 'It holds the cards and everyone’s results. Everything stays on your computer.', openT: n => `Open “${n}”`, openP: 'Your browser asks for your OK to read the folder and save your results in it.', openB: 'Open the folder', other: 'Choose another folder',
+  whoT: 'Who is studying?', whoP: 'Results are saved in the folder. Anyone who can open it can see the names and results.', newName: 'New person', add: 'Create', known: (a, n) => `${a} known out of ${n}`, badName: 'Type a name.', exists: n => `“${n}” already exists. Choose another name.`,
+  safari: 'In this browser the app can read the folder but not save in it. To keep your results in the folder, use Chrome or Edge on a computer.', noCardsT: 'No cards yet', noCardsP: 'The folder is ready. The “Create cards” page explains how to fill it.',
+  results: 'My results', resFolder: f => `Saved in your folder: ${f}`, resBrowser: 'Your results are kept in this browser only. To put them in the folder, save the file and move it into the “_users” folder.', saveR: 'Save my results', cantSave: f => `Couldn’t save in ${f}. Your results are kept in this browser.`, tried: (s, r) => `${s} answer${s === 1 ? '' : 's'}, ${r} correct`,
+  problems: n => `${n} problem${n === 1 ? '' : 's'} in the folder`, problemsP: 'Copy this list and give it to the assistant that made the cards.', copyP: 'Copy the list',
+  createT: 'Create cards with an AI', createP: 'The app reads a simple format that any assistant (Claude or another) can write.', steps: ['Copy the instructions below.', 'Paste them into your assistant and attach your course.', 'Put what it creates in your flashcards folder.', 'Here, open “My folder”, then “Update from the folder”.'], copy: 'Copy the instructions', copied: 'Copied.', noCopy: 'Couldn’t copy. Select the text by hand.',
+  noStore: 'This browser isn’t keeping anything (private browsing?). Your results will be lost when you close it.', zoom: 'Enlarge or shrink the picture', noImg: 'Picture not found'},
 it: {title: 'Le mie schede quiz', study: 'Ripassa', questions: 'Tutte le domande', library: 'La mia cartella', lang: 'Lingua',
   long_ok: 'Sì, lo so', long_mid: 'No, non tanto', long_hard: 'No, è difficilissima', ok: 'Lo so', mid: 'Non tanto', hard: 'Difficilissima', none: 'Non ancora valutata',
   allDocs: 'Tutti i corsi', allLvls: 'Tutti i livelli', allOf: f => `Tutto «${f}»`, noFolder: 'Senza materia', search: 'Cerca una parola',
   dropA: 'Scegli la tua cartella di schede', dropB: 'Fai clic qui, o trascina la cartella «Flashcards»',
   good: 'Risposta giusta', yours: 'La tua risposta', inCourse: (s, p) => `Nel corso (${s}, p. ${p})`, knew: 'La sapevi?',
-  firstT: 'Scegli la tua cartella di schede', firstP: 'È la cartella «Flashcards» che hai ricevuto. Le schede si aprono qui, nulla viene inviato su Internet.', choose: 'Scegli la cartella',
+  firstT: 'Scegli la tua cartella di schede', choose: 'Scegli la cartella',
   noneT: 'Nessuna domanda qui', noneP: 'Cambia il corso o il livello sopra la scheda.', endT: 'Serie finita', score: (g, n) => `${g} ${g === 1 ? 'risposta giusta' : 'risposte giuste'} su ${n}.`,
   again: 'Ricomincia', weak: n => n > 1 ? `Ripassa le ${n} che non sai ancora` : 'Ripassa quella che non sai ancora', seeAll: 'Vedi tutte le domande', pos: (i, n) => `Domanda ${i} di ${n}`, noRate: 'Continua senza valutare', skip: 'Salta questa domanda',
   empty: 'Ancora nessuna domanda. Scegli prima la cartella.', hits: n => `${n} ${n === 1 ? 'domanda' : 'domande'}. Fai clic su una domanda per vedere la risposta.`, more: 'Mostra altre', yourLvl: 'Il tuo livello:', nQ: n => `${n} ${n === 1 ? 'domanda' : 'domande'}`,
   current: (d, n, t) => `Cartella «${d}»: ${n} ${n === 1 ? 'domanda' : 'domande'}, letta il ${t}.`, refresh: 'Aggiorna dalla cartella', reading: 'Leggo la cartella…', done: n => `${n} ${n === 1 ? 'domanda' : 'domande'} nella tua cartella.`, added: n => `${n} ${n === 1 ? 'nuova domanda' : 'nuove domande'}.`,
   zero: 'Nessuna scheda in questa cartella. Scegli la cartella «Flashcards», o quella di una materia.', bad: f => `File illeggibile: ${f}`, fail: 'Non è stato possibile leggere la cartella. Sceglila di nuovo.', ask: 'Forse sono arrivate nuove schede nella tua cartella.',
-  levels: 'I miei livelli', levelsP: 'I tuoi livelli restano in questo browser, sul tuo Mac. Non sono nella cartella condivisa. Conserva una copia ogni tanto.', saveL: 'Salva una copia', loadL: 'Riprendi una copia', loaded: n => `${n} ${n === 1 ? 'livello ripreso' : 'livelli ripresi'}.`, badCopy: 'Questo file non è una copia dei livelli.', noStore: 'Questo browser non conserva nulla (navigazione privata?). I livelli andranno persi alla chiusura.', zoom: 'Ingrandisci o riduci l’immagine', noImg: 'Immagine non trovata'}
+  create: 'Crea schede', who: 'Cambia persona', firstP: 'Contiene le schede e i risultati di ognuno. Tutto resta sul tuo computer.', openT: n => `Apri «${n}»`, openP: 'Il browser chiede il tuo consenso per leggere la cartella e salvarci i risultati.', openB: 'Apri la cartella', other: 'Scegli un’altra cartella',
+  whoT: 'Chi ripassa?', whoP: 'I risultati sono salvati nella cartella. Chi può aprirla può vedere i nomi e i risultati.', newName: 'Nuova persona', add: 'Crea', known: (a, n) => `${a} ${a === 1 ? 'saputa' : 'sapute'} su ${n}`, badName: 'Scrivi un nome.', exists: n => `«${n}» esiste già. Scegli un altro nome.`,
+  safari: 'Con questo browser l’app può leggere la cartella ma non salvarci. Per tenere i risultati nella cartella, usa Chrome o Edge su un computer.', noCardsT: 'Ancora nessuna scheda', noCardsP: 'La cartella è pronta. La pagina «Crea schede» spiega come riempirla.',
+  results: 'I miei risultati', resFolder: f => `Salvati nella tua cartella: ${f}`, resBrowser: 'I risultati sono conservati solo in questo browser. Per metterli nella cartella, salva il file e spostalo nella cartella «_users».', saveR: 'Salva i miei risultati', cantSave: f => `Impossibile salvare in ${f}. I risultati sono conservati in questo browser.`, tried: (s, r) => `${s} ${s === 1 ? 'risposta' : 'risposte'}, ${r} ${r === 1 ? 'giusta' : 'giuste'}`,
+  problems: n => `${n} ${n === 1 ? 'problema' : 'problemi'} nella cartella`, problemsP: 'Copia questo elenco e dallo all’assistente che ha creato le schede.', copyP: 'Copia l’elenco',
+  createT: 'Crea schede con un’IA', createP: 'L’app legge un formato semplice, che qualsiasi assistente (Claude o un altro) può scrivere.', steps: ['Copia le istruzioni qui sotto.', 'Incollale nel tuo assistente e allega il corso.', 'Metti ciò che crea nella tua cartella di schede.', 'Qui, apri «La mia cartella», poi «Aggiorna dalla cartella».'], copy: 'Copia le istruzioni', copied: 'Copiato.', noCopy: 'Copia non riuscita. Seleziona il testo a mano.',
+  noStore: 'Questo browser non conserva nulla (navigazione privata?). I risultati andranno persi alla chiusura.', zoom: 'Ingrandisci o riduci l’immagine', noImg: 'Immagine non trovata'}
 };
 let lang = ['fr', 'en', 'it'].find(l => navigator.language?.startsWith(l)) || 'en';
 const L = (k, ...a) => typeof T[lang][k] === 'function' ? T[lang][k](...a) : T[lang][k];
-const LV = ['ok', 'mid', 'hard'], TABS = ['study', 'questions', 'library'];
+const LV = ['ok', 'mid', 'hard'], TABS = ['study', 'questions', 'library', 'create'];
 
 /* ---------- Browser storage: cards and pictures are copied here, so the app opens without asking for the folder ---------- */
 let idb = null;
@@ -185,14 +283,65 @@ const tx = (stores, fn) => new Promise((ok, no) => { const t = idb.transaction(s
 const put = (k, v) => idb ? tx('kv', t => t.objectStore('kv').put(v, k)) : (mem.set('kv' + k, v), Promise.resolve());
 
 /* ---------- State ---------- */
-let lib = null, qs = [], levels = {}, handle = null, busy = false;
+let lib = null, qs = [], handle = null, busy = false, locked = false;   // locked: the browser needs a click before it opens the folder again
 let tab = 'study', deck = null, pos = 0, pick = null, good = 0, shown = 100, fLvl = '';
 const sel = {sDoc: '', qDoc: ''}, open = new Set(), urls = new Map();
-const byId = id => qs.find(q => q.id === id), lvl = q => levels[q.id] || 'none';
+const byId = id => qs.find(q => q.id === id), lvl = q => me?.results[q.id]?.level || 'none';
 let toastT; const toast = t => { $('toast').textContent = t; $('toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(() => $('toast').hidden = true, 7000); };
-const note = (t, btn) => { $('note').querySelector('span').textContent = t || ''; $('note').hidden = !t; $('noteBtn').hidden = !btn; $('noteBtn').textContent = L('refresh'); };
+const note = t => { $('note').querySelector('span').textContent = t || ''; $('note').hidden = !t; };
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const plain = s => String(s).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+const str = v => typeof v === 'string' && v.trim() ? v.trim() : null;
+/* ---------- People: one file each in the folder's _users, with a copy in this browser in case the folder can't be written ---------- */
+const UDIR = '_users';
+let people = [], me = null, kept = {}, writable = false, taken = new Set(), saving = false;
+const waiting = new Map();
+function readUser(j, file) {
+  if (j?.format !== 'quiz-cards-user' || !str(j.id) || !str(j.name)) throw new Error('not a user file');
+  const results = {};
+  for (const [k, v] of Object.entries(j.results || {})) if (v && typeof v === 'object') results[k] = {level: LV.includes(v.level) ? v.level : null, seen: Math.max(0, +v.seen || 0), right: Math.max(0, +v.right || 0), at: str(v.at) || ''};
+  return {id: str(j.id), name: str(j.name).slice(0, 40), file, results};
+}
+const userFile = p => JSON.stringify({format: 'quiz-cards-user', version: 1, id: p.id, name: p.name, updated: new Date().toISOString(), results: p.results}, null, 1);
+function merge(into, from) { let n = 0; for (const [k, v] of Object.entries(from)) if (!into[k] || v.at > into[k].at) { into[k] = {...v}; n++; } return n; }   // per card, the latest wins
+function setPeople() {
+  const m = new Map((lib?.users || []).map(u => [u.id, {...u, results: {...u.results}}]));
+  for (const k of Object.values(kept)) {
+    if (k.folder !== lib?.name) continue;
+    const u = m.get(k.id); if (u) { if (merge(u.results, k.results)) u.dirty = true; } else m.set(k.id, {...k, results: {...k.results}, dirty: true});
+  }
+  people = [...m.values()].sort((a, b) => a.name.localeCompare(b.name)); me = me && m.get(me.id) || null;
+}
+async function writeUser(p, h) {
+  const dir = await h.getDirectoryHandle(UDIR, {create: true}), fh = await dir.getFileHandle(p.file, {create: true});
+  const old = (await (await fh.getFile()).text()).trim();
+  if (old) { const u = readUser(JSON.parse(old), p.file); if (u.id !== p.id) throw new Error('file of someone else'); merge(p.results, u.results); }   // never overwrite a file we can't read
+  const w = await fh.createWritable(); await w.write(userFile(p)); await w.close();
+}
+function save(p = me) {
+  p.dirty = false; kept[p.id] = {id: p.id, name: p.name, file: p.file, results: p.results, folder: lib.name};
+  put('people', kept).catch(() => { if (!writable) note(L('noStore')); });
+  if (writable && handle) { waiting.set(p.id, [p, handle]); flush(); }
+}
+async function flush() {               // one write at a time; quick answers are grouped
+  if (saving) return; saving = true;
+  while (waiting.size) {
+    const [id, [p, h]] = waiting.entries().next().value; waiting.delete(id);
+    try { await writeUser(p, h); } catch (e) { console.warn(e); note(L('cantSave', `${UDIR}/${p.file}`)); }
+  }
+  saving = false;
+}
+function record(id, change) { const r = me.results[id] ??= {level: null, seen: 0, right: 0, at: ''}; change(r); r.at = new Date().toISOString(); save(); }
+function pickUser(p) { me = p; deck = null; pick = null; selects(); if (p.dirty) save(); show('study'); }
+function addUser(name) {
+  const n = name.normalize('NFC').replace(/[\/\\:*?"<>|\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().replace(/^[.\s]+/, '').slice(0, 40).trim();
+  if (!n) return toast(L('badName'));
+  const file = n + '.json', low = s => s.normalize('NFC').toLowerCase();
+  if (taken.has(low(file)) || people.some(p => low(p.name) === low(n) || low(p.file) === low(file))) return toast(L('exists', n));
+  const p = {id: [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, '0')).join(''), name: n, file, results: {}, dirty: true};
+  people.push(p); pickUser(p);
+}
 
 /* ---------- Reading a folder: every cards.json is a course, the folders above it are its subject ---------- */
 const PIC = {jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp'};
@@ -213,69 +362,83 @@ async function fromEntry(root) {       // folder dropped on the page
   const go = async (d, path) => { for (const e of await kids(d)) { if (e.name.startsWith('.')) continue; if (e.isDirectory) { if (path.length < 8) await go(e, [...path, e.name]); } else files.push({path: [...path, e.name], file: () => new Promise((ok, no) => e.file(ok, no))}); } };
   await go(root, []); return {name: root.name, files};
 }
-const str = v => typeof v === 'string' && v.trim() ? v.trim() : null;
-function readCard(c, course, dir, has) {   // null if the card is damaged
+function readCard(c, course, dir) {   // a text says what is wrong with the card
   const choices = Array.isArray(c?.choices) ? c.choices.map(str) : [];
-  if (!str(c?.id) || !str(c.question) || choices.length < 2 || choices.length > 6 || choices.includes(null) || !Number.isInteger(c.answer) || !(c.answer in choices)) return null;
+  if (!str(c?.id)) return '"id" is missing';
+  if (!str(c.question)) return '"question" is missing';
+  if (choices.length < 2 || choices.length > 6 || choices.includes(null)) return '"choices" must be a list of 2 to 6 texts';
+  if (!Number.isInteger(c.answer) || !(c.answer in choices)) return `"answer" must be a number from 0 to ${choices.length - 1}`;
   const q = {id: str(c.id), course, question: str(c.question), choices, answer: c.answer, explanation: str(c.explanation) || '', quote: str(c.quote) || '', page: Number(c.page) || 0};
   if (c.picture && str(c.picture.file)) q.picture = {key: [...dir, ...c.picture.file.split('/')].join('/'), alt: str(c.picture.alt) || '', when: c.picture.when === 'question' ? 'question' : 'reponse'};
   return q;
 }
 async function take({name, files}) {
-  const map = new Map(files.map(f => [f.path.join('/').normalize('NFC'), f])), courses = [], cards = [], bad = [], ids = new Set();
+  const map = new Map(files.map(f => [f.path.join('/').normalize('NFC'), f])), courses = [], cards = [], bad = [], ids = new Set(), users = [], names = new Set();
   for (const f of files) {
+    const at = f.path.join('/');
+    if (f.path[0] === UDIR) {
+      const file = f.path[1]; if (f.path.length !== 2 || !/\.json$/i.test(file)) continue;
+      names.add(file.normalize('NFC').toLowerCase());
+      try { const u = readUser(JSON.parse(await (await f.file()).text()), file), twin = users.find(x => x.id === u.id); if (twin) merge(twin.results, u.results); else users.push(u); } catch { bad.push(`${at}: this user file is damaged`); }
+      continue;
+    }
     if (f.path.at(-1) !== 'cards.json') continue;
-    const dir = f.path.slice(0, -1).map(p => p.normalize('NFC'));
-    try {
-      const j = JSON.parse(await (await f.file()).text()); if (!Array.isArray(j.cards)) throw 0;
-      const id = dir.join('/') || name;
-      courses.push({id, name: str(j.name) || dir.at(-1) || name, folder: dir.slice(0, -1).join(' / '), source: str(j.source) || ''});
-      let broken = 0;
-      for (const c of j.cards) { const q = readCard(c, id, dir); if (q && !ids.has(q.id)) { ids.add(q.id); cards.push(q); } else broken++; }
-      if (broken) bad.push(`${f.path.join('/')} (${broken})`);
-    } catch { bad.push(f.path.join('/')); }
+    const dir = f.path.slice(0, -1).map(p => p.normalize('NFC')), id = dir.join('/') || name;
+    let j; try { j = JSON.parse(await (await f.file()).text()); } catch (e) { bad.push(`${at}: not valid JSON (${e.message})`); continue; }
+    if (!Array.isArray(j?.cards)) { bad.push(`${at}: the "cards" list is missing`); continue; }
+    courses.push({id, name: str(j.name) || dir.at(-1) || name, folder: dir.slice(0, -1).join(' / '), source: str(j.source) || ''});
+    j.cards.forEach((c, i) => {
+      const q = readCard(c, id, dir), where = `${at}, card ${i + 1}${str(c?.id) ? ` (${str(c.id)})` : ''}`;
+      if (typeof q === 'string') bad.push(`${where}: ${q}`); else if (ids.has(q.id)) bad.push(`${where}: this id is already used by another card`);
+      else { ids.add(q.id); cards.push(q); }
+    });
   }
-  if (!cards.length) { toast(bad.length ? L('bad', bad[0]) : L('zero')); return false; }
+  // An empty folder is a fresh start; a folder full of other things is a mistake
+  if (!cards.length && !users.length && files.length) { toast(bad[0] || L('zero')); return false; }
   const pics = new Map();
   for (const q of cards) {
     if (!q.picture || pics.has(q.picture.key)) continue;
     const f = map.get(q.picture.key.normalize('NFC')), type = PIC[q.picture.key.split('.').pop().toLowerCase()];
-    if (!f || !type) { bad.push(q.picture.key); continue; }
-    try { pics.set(q.picture.key, new Blob([await (await f.file()).arrayBuffer()], {type})); } catch { bad.push(q.picture.key); }
+    if (!f || !type) { bad.push(`card ${q.id}: picture not found or not a jpg, png, gif or webp: ${q.picture.key}`); continue; }
+    try { pics.set(q.picture.key, new Blob([await (await f.file()).arrayBuffer()], {type})); } catch { bad.push(`card ${q.id}: picture can't be read: ${q.picture.key}`); }
   }
-  const fresh = lib ? cards.filter(c => !byId(c.id)).length : 0;
-  const next = {name, courses, cards, at: Date.now()};
+  const fresh = lib ? cards.filter(c => !byId(c.id)).length : 0, first = !lib;
+  const next = {name, courses, cards, users, bad, at: Date.now()}; taken = names;
   if (idb) await tx(['kv', 'pics'], t => { t.objectStore('kv').put(next, 'lib'); const p = t.objectStore('pics'); p.clear(); for (const [k, b] of pics) p.put(b, k); });
   else { mem.set('kvlib', next); for (const [k, b] of pics) mem.set('pics' + k, b); }
   urls.forEach(u => URL.revokeObjectURL(u)); urls.clear();
-  const first = !lib; setLib(next);
-  if (bad.length) toast(L('bad', bad.slice(0, 3).join(', '))); else if (first || fresh) toast(first ? L('done', cards.length) : L('added', fresh));
+  setLib(next);
+  if (bad.length) toast(L('problems', bad.length)); else if (!first && fresh) toast(L('added', fresh));
   return true;
 }
 function setLib(l) {
-  lib = l; qs = l ? l.cards : [];
+  lib = l; qs = l ? l.cards : []; setPeople();
   // A round in progress goes on; otherwise a new one includes the new cards
   if (!deck || (pos === 0 && pick === null)) deck = null; else { const cur = deck[pos]; deck = deck.filter(byId); const at = deck.indexOf(cur); if (at >= 0) pos = at; else { pos = Math.min(pos, deck.length); pick = null; } }
   selects(); render();
 }
 async function read(source, h) {
-  if (busy) return; busy = true; $('state').textContent = L('reading');
+  if (busy) return; busy = true; render();
   try {
     const ok = await take(await source());
-    if (ok) { handle = h || null; await put('handle', handle).catch(() => {}); note(''); }
+    if (ok) {
+      handle = h || null; locked = false; writable = !!h && await h.queryPermission({mode: 'readwrite'}).catch(() => '') === 'granted';
+      await put('handle', handle).catch(() => {}); note(''); if (me?.dirty) save();
+    }
     return ok;
   } catch (e) { console.error(e); toast(L('fail')); }
-  finally { busy = false; renderLib(); }
+  finally { busy = false; render(); }
 }
 async function choose() {
   if (!window.showDirectoryPicker) return $('dir').click();
-  let h; try { h = await showDirectoryPicker({id: 'flashcards'}); } catch (e) { if (e.name !== 'AbortError') $('dir').click(); return; }
-  if (await read(() => fromHandle(h), h) && !deck?.length) show('study');
+  let h; try { h = await showDirectoryPicker({id: 'flashcards', mode: 'readwrite'}); } catch (e) { if (e.name !== 'AbortError') $('dir').click(); return; }
+  if (await read(() => fromHandle(h), h)) show('study');
 }
 async function refresh() {
   if (!handle) return choose();
-  try { if (await handle.requestPermission({mode: 'read'}) !== 'granted') return; } catch { return choose(); }
-  if (await read(() => fromHandle(handle), handle) && $('toast').hidden) toast(L('done', qs.length));
+  const ask = mode => handle.requestPermission({mode}).catch(() => 'denied');
+  if (await ask('readwrite') !== 'granted' && await ask('read') !== 'granted') return;
+  if (await read(() => fromHandle(handle), handle) && $('toast').hidden && tab === 'library') toast(L('done', qs.length));
 }
 
 /* ---------- Study ---------- */
@@ -283,13 +446,13 @@ const courseOf = q => lib.courses.find(c => c.id === q.course);
 const inSel = (q, s) => { if (!s) return true; if (s.startsWith('c:')) return q.course === s.slice(2); const f = courseOf(q)?.folder || '', w = s.slice(2); return f === w || f.startsWith(w + ' / '); };
 function groups() {
   const m = new Map(); for (const c of lib?.courses || []) { if (!m.has(c.folder)) m.set(c.folder, []); m.get(c.folder).push(c); }
-  m.forEach(a => a.sort((a, b) => a.name.localeCompare(b.name)));
-  return [...m].sort((a, b) => !a[0] - !b[0] || a[0].localeCompare(b[0]));
+  m.forEach(a => a.sort((a, b) => a.id.localeCompare(b.id, undefined, {numeric: true})));
+  return [...m].sort((a, b) => !a[0] - !b[0] || a[0].localeCompare(b[0], undefined, {numeric: true}));
 }
 function selects() {
   const opt = c => `<option value="c:${esc(c.id)}">${esc(c.name)}</option>`;
   // Every level of the tree can be chosen, even a folder that only holds folders
-  const g = groups(), all = [...new Set(g.flatMap(([f]) => f ? f.split(' / ').map((_, i, a) => a.slice(0, i + 1).join(' / ')) : []))].sort((a, b) => a.localeCompare(b));
+  const g = groups(), all = [...new Set(g.flatMap(([f]) => f ? f.split(' / ').map((_, i, a) => a.slice(0, i + 1).join(' / ')) : []))].sort((a, b) => a.localeCompare(b, undefined, {numeric: true}));
   const h = `<option value="">${L('allDocs')}</option>` + all.map(f => `<optgroup label="${esc(f)}"><option value="f:${esc(f)}">${esc(L('allOf', f))}</option>${(g.find(x => x[0] === f)?.[1] || []).map(opt).join('')}</optgroup>`).join('') + (g.find(x => !x[0])?.[1] || []).map(opt).join('');
   for (const k of ['sDoc', 'qDoc']) { $(k).innerHTML = h; $(k).value = sel[k]; if ($(k).value !== sel[k]) $(k).value = sel[k] = ''; }
 }
@@ -310,13 +473,25 @@ async function pictures(root) {
   }
 }
 const box = (t, p, b = '') => `<div class="fiche end"><h2>${t}</h2><p>${p}</p>${b}</div>`;
+const gated = () => !lib || locked || !me;
+function gate() {
+  if (busy) return box(L('reading'), '');
+  const other = `<button data-act="choose">${L('other')}</button>`, safari = window.showDirectoryPicker ? '' : `<p>${L('safari')}</p>`;
+  if (locked) return box(esc(L('openT', handle.name)), L('openP'), `<div class="acts"><button class="main" data-act="refresh">${L('openB')}</button>${other}</div>`);
+  if (!lib) return box(L('firstT'), L('firstP'), `${safari}<button class="main" data-act="choose">${L('choose')}</button>`);
+  const known = p => qs.filter(q => p.results[q.id]?.level === 'ok').length;
+  return box(L('whoT'), writable || !safari ? L('whoP') : L('safari'), `${people.length ? `<div class="people">${people.map(p => `<button data-user="${esc(p.id)}"><strong>${esc(p.name)}</strong><span>${L('known', known(p), qs.length)}</span></button>`).join('')}</div>` : ''}
+    <form id="newUser"><label>${L('newName')}<input id="newName" maxlength="40" autocomplete="off"></label><button class="main">${L('add')}</button></form>${other}`);
+}
 function renderCard() {
+  const shut = gated(); $('study').querySelector('.bar').hidden = shut;
+  if (shut) { $('count').textContent = ''; $('card').innerHTML = gate(); return; }
   const el = $('card'); $('count').textContent = '';
-  if (!qs.length) { el.innerHTML = box(L('firstT'), L('firstP'), `<button class="main" data-act="choose">${L('choose')}</button>`); return; }
+  if (!qs.length) { el.innerHTML = box(L('noCardsT'), L('noCardsP'), `<button class="main" data-tab="create">${L('create')}</button>`); return; }
   if (!deck) newDeck();
   if (!deck.length) { el.innerHTML = box(L('noneT'), L('noneP')); return; }
   if (pos >= deck.length) {
-    const weak = deck.filter(id => ['mid', 'hard'].includes(levels[id])).length;
+    const weak = deck.filter(id => ['mid', 'hard'].includes(lvl({id}))).length;
     el.innerHTML = box(L('endT'), L('score', good, deck.length), `<div class="acts"><button class="main" data-act="again">${L('again')}</button>${weak ? `<button data-act="weak">${L('weak', weak)}</button>` : ''}<button data-tab="questions">${L('seeAll')}</button></div>`); return;
   }
   const q = byId(deck[pos]), end = pick !== null, c = courseOf(q);
@@ -324,9 +499,9 @@ function renderCard() {
   el.innerHTML = `<article class="fiche"><p class="src">${esc([c.folder, c.name].filter(Boolean).join(' / '))}</p><h2>${esc(q.question)}</h2>${pic(q, 'question')}<div class="opts">${opts(q, pick, true)}</div>${end ? `${why(q)}<div style="margin-top:14px">${pic(q, 'reponse')}</div><p class="ask">${L('knew')}</p>${rate(q)}` : ''}<p style="margin-top:12px"><button class="quiet" data-act="skip">${L(end ? 'noRate' : 'skip')}</button></p></article>`;
   pictures(el);
 }
-function answer(k) { const q = byId(deck?.[pos]); if (!q || pick !== null || !(k in q.choices)) return; pick = k; if (k === q.answer) good++; renderCard(); $('card').querySelector('.lvl')?.focus({preventScroll: true}); }
+function answer(k) { const q = byId(deck?.[pos]); if (gated() || !q || pick !== null || !(k in q.choices)) return; pick = k; if (k === q.answer) good++; record(q.id, r => { r.seen++; if (k === q.answer) r.right++; }); renderCard(); $('card').querySelector('.lvl')?.focus({preventScroll: true}); }
 function next() { pos++; pick = null; renderCard(); $('card').querySelector('button')?.focus({preventScroll: true}); scrollTo({top: 0}); }
-function setLevel(id, l) { levels[id] = l; put('levels', levels).catch(() => note(L('noStore'))); }
+const setLevel = (id, l) => record(id, r => r.level = l);
 
 /* ---------- All questions ---------- */
 const body = q => `<div class="body"><div>${pic(q, 'question')}${pic(q, 'reponse')}<div class="opts">${opts(q, null, false)}</div></div>${why(q)}<p>${L('yourLvl')}</p>${rate(q)}</div>`;
@@ -341,36 +516,45 @@ function renderList() {
 
 /* ---------- My folder ---------- */
 function renderLib() {
-  $('state').innerHTML = !lib ? '' : `<p>${esc(L('current', lib.name, qs.length, new Date(lib.at).toLocaleString(lang, {dateStyle: 'medium', timeStyle: 'short'})))}</p><p style="margin-top:10px"><button class="main" data-act="refresh">${L('refresh')}</button></p>`;
+  $('state').innerHTML = busy ? `<p>${L('reading')}</p>` : !lib || locked ? '' : `<p>${esc(L('current', lib.name, qs.length, new Date(lib.at).toLocaleString(lang, {dateStyle: 'medium', timeStyle: 'short'})))}</p><p style="margin-top:10px"><button class="main" data-act="refresh">${L('refresh')}</button></p>`;
   $('tree').innerHTML = groups().map(([f, cs]) => `<h3 class="grp">${esc(f || L('noFolder'))}</h3>` + cs.map(c => {
     const mine = qs.filter(q => q.course === c.id), n = l => mine.filter(q => lvl(q) === l).length;
     return `<div class="doc"><div class="acts"><h3 style="margin-right:auto">${esc(c.name)}</h3><button data-go="c:${esc(c.id)}">${L('study')}</button></div><p class="small">${L('nQ', mine.length)}${[...LV].filter(n).map(l => ` · ${L(l)} : ${n(l)}`).join('')}</p></div>`;
   }).join('')).join('');
+  const bad = lib?.bad || [];
+  $('problems').innerHTML = bad.length ? `<h3 class="grp">${L('problems', bad.length)}</h3><p>${L('problemsP')}</p><ul>${bad.slice(0, 50).map(b => `<li>${esc(b)}</li>`).join('')}</ul><button data-act="copyBad">${L('copyP')}</button>` : '';
+  const all = Object.values(me?.results || {}), sum = k => all.reduce((n, r) => n + r[k], 0);
+  $('results').innerHTML = !me ? '' : `<h3 class="grp">${L('results')}</h3><p>${esc(me.name)} · ${L('tried', sum('seen'), sum('right'))}</p><p class="small">${esc(writable ? L('resFolder', `${lib.name}/${UDIR}/${me.file}`) : L('resBrowser'))}</p>${writable ? '' : `<p style="margin-top:12px"><button data-act="save">${L('saveR')}</button></p>`}`;
 }
-function render() { ({study: renderCard, questions: renderList, library: renderLib})[tab](); }
+function render() {
+  $('who').hidden = !me; $('who').textContent = me?.name || ''; $('who').title = $('who').ariaLabel = `${L('who')} (${me?.name || ''})`;
+  if (tab === 'create') return;
+  ({study: renderCard, questions: renderList, library: renderLib})[tab](); }
 function show(t) {
-  tab = TABS.includes(t) ? t : 'study'; for (const x of TABS) $(x).hidden = x !== tab;
+  tab = TABS.includes(t) && !(t === 'questions' && gated()) ? t : 'study'; for (const x of TABS) $(x).hidden = x !== tab;
   document.querySelectorAll('nav button').forEach(b => b.dataset.tab === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); render();
 }
 function applyLang() {
   document.documentElement.lang = lang; document.title = L('title'); $('lang').value = lang; $('lang').ariaLabel = L('lang');
   document.querySelectorAll('[data-t]').forEach(e => e.textContent = L(e.dataset.t));
+  $('steps').innerHTML = L('steps').map(s => `<li>${esc(s)}</li>`).join('');
   $('search').placeholder = $('search').ariaLabel = L('search'); $('sDoc').ariaLabel = $('qDoc').ariaLabel = L('allDocs'); $('sLvl').ariaLabel = L('allLvls');
   const v = $('sLvl').value; $('sLvl').innerHTML = `<option value="">${L('allLvls')}</option>` + ['none', 'hard', 'mid', 'ok'].map(l => `<option value="${l}">${L(l)}</option>`).join(''); $('sLvl').value = v;
-  if (!$('noteBtn').hidden) note(L('ask'), true);
   selects(); render();
 }
 
 /* ---------- Clicks, keys, drops ---------- */
+const copy = t => navigator.clipboard.writeText(t).then(() => toast(L('copied')), () => toast(L('noCopy')));
 const ACT = {
   choose, refresh, skip: next, more: () => { shown += 100; renderList(); }, again: () => { newDeck(); renderCard(); }, zoom: b => b.classList.toggle('big'),
-  weak: () => { deck = shuffle(deck.filter(id => ['mid', 'hard'].includes(levels[id]))); pos = 0; pick = null; good = 0; renderCard(); },
-  save: () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({type: 'quiz-cards-levels', levels}, null, 1)], {type: 'application/json'})); a.download = 'quiz-cards-levels.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); },
-  load: () => $('back').click()
+  weak: () => { deck = shuffle(deck.filter(id => ['mid', 'hard'].includes(lvl({id})))); pos = 0; pick = null; good = 0; renderCard(); },
+  who: () => { me = null; deck = null; pick = null; show('study'); },
+  copy: () => copy($('spec').textContent), copyBad: () => copy(lib.bad.join('\n')),
+  save: () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([userFile(me)], {type: 'application/json'})); a.download = me.file; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
 };
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-  if (d.tab) show(d.tab); else if (d.pick) answer(+d.pick);
+  if (d.tab) show(d.tab); else if (d.user) pickUser(people.find(p => p.id === d.user)); else if (d.pick) answer(+d.pick);
   else if (d.lvl) { setLevel(d.q, d.lvl); tab === 'study' ? next() : renderList(); }
   else if (d.tally) { fLvl = fLvl === d.tally ? '' : d.tally; shown = 100; renderList(); }
   else if (d.go) { sel.sDoc = d.go; $('sLvl').value = ''; selects(); newDeck(); show('study'); }
@@ -382,37 +566,30 @@ document.addEventListener('keydown', e => {
   const n = '123456'.indexOf(e.key), a = 'abcdef'.indexOf(e.key.toLowerCase());
   if (pick === null) { if (n >= 0 || a >= 0) answer(n >= 0 ? n : a); } else if (n >= 0 && n < 3) $('card').querySelectorAll('.lvl')[n]?.click();
 });
+document.addEventListener('submit', e => { e.preventDefault(); if (e.target.id === 'newUser') addUser($('newName').value); });
 $('sDoc').onchange = () => { sel.sDoc = $('sDoc').value; newDeck(); renderCard(); };
 $('sLvl').onchange = () => { newDeck(); renderCard(); };
 $('qDoc').onchange = () => { sel.qDoc = $('qDoc').value; shown = 100; renderList(); };
 $('search').oninput = () => { shown = 100; renderList(); };
 $('lang').onchange = () => { lang = $('lang').value; put('lang', lang).catch(() => {}); applyLang(); };
-$('dir').onchange = async () => { const f = [...$('dir').files]; $('dir').value = ''; if (f.length) await read(async () => fromInput(f)); };
-$('back').onchange = async () => {
-  const f = $('back').files[0]; $('back').value = ''; if (!f) return;
-  try {
-    const j = JSON.parse(await f.text()); if (j.type !== 'quiz-cards-levels') throw 0;
-    const ok = Object.entries(j.levels).filter(([, l]) => LV.includes(l)); levels = {...levels, ...Object.fromEntries(ok)}; await put('levels', levels); toast(L('loaded', ok.length)); render();
-  } catch { toast(L('badCopy')); }
-};
+$('dir').onchange = async () => { const f = [...$('dir').files]; $('dir').value = ''; if (!f.length) return toast(L('zero')); if (await read(async () => fromInput(f))) show('study'); };
 for (const ev of ['dragover', 'dragleave', 'drop']) document.addEventListener(ev, async e => {
   e.preventDefault(); $('drop').classList.toggle('over', ev === 'dragover'); if (ev !== 'drop') return;
   const it = [...e.dataTransfer.items].find(i => i.kind === 'file'); if (!it) return;
   const entry = it.webkitGetAsEntry?.(), hp = it.getAsFileSystemHandle?.();   // both must be asked for before any await
   const h = await hp?.catch(() => null);
-  if (h?.kind === 'directory') read(() => fromHandle(h), h); else if (entry?.isDirectory) read(() => fromEntry(entry)); else toast(L('zero'));
+  if (h?.kind === 'directory') { await h.requestPermission({mode: 'readwrite'}).catch(() => {}); if (await read(() => fromHandle(h), h)) show('study'); } else if (entry?.isDirectory) { if (await read(() => fromEntry(entry))) show('study'); } else toast(L('zero'));
 });
 
 /* ---------- Start ---------- */
 (async () => {
   idb = await openDb();
-  if (!idb) note(L('noStore')); else navigator.storage?.persist?.().catch(() => {});
-  const [l, lv, saved, h] = await Promise.all(['lang', 'levels', 'lib', 'handle'].map(k => get('kv', k).catch(() => null)));
-  if (T[l]) lang = l; levels = lv || {}; handle = h || null; lib = saved || null; qs = lib ? lib.cards : [];
+  if (idb) navigator.storage?.persist?.().catch(() => {}); else if (!window.showDirectoryPicker) note(L('noStore'));
+  const [l, p, saved, h] = await Promise.all(['lang', 'people', 'lib', 'handle'].map(k => get('kv', k).catch(() => null)));
+  if (T[l]) lang = l; kept = p || {}; handle = h || null; lib = saved || null; qs = lib ? lib.cards : []; setPeople();
+  if (handle) locked = await handle.queryPermission({mode: 'readwrite'}).catch(() => '') !== 'granted';   // Chrome and Edge remember the folder
   applyLang(); show(tab);
-  if (!handle) return;                 // Chrome and Edge remember the folder: look for new cards
-  const p = await handle.queryPermission({mode: 'read'}).catch(() => 'denied');
-  if (p === 'granted') read(() => fromHandle(handle), handle); else if (p === 'prompt') note(L('ask'), true);
+  if (handle && !locked) read(() => fromHandle(handle), handle);
 })();
 }
 </script>
